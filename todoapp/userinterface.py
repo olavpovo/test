@@ -6,12 +6,16 @@ class UserInterface:
         self.app=TaskList()
 
     def menu(self):
-        print("\nRegularly MENU\n")
+        print("\nTodo's App\n")
         print("Choose Option from Below:")
+        print("TASK MENU\n")
+
         print("1. Add a Task:")
-        print("2. Edit a Task:")
+        print("2. Edit a Task")
         print("3. Remove Task")
-        print("4. Task Stats:")
+        print("4. List Tasks\n")
+        print("ENTRY MENU\n")
+
         print("5. Add Entry:")
         print("6. Edit Entry:")
         print("7. Run Function")
@@ -19,22 +23,27 @@ class UserInterface:
         print("0 to EXIT\n")
     
     def start(self):
-        self.menu()
         print()
+        self.menu()
+
         while True:
+
             entry= input("Entry:")
 
             if entry == "0":
                 self.app.close()
-                break            
+                break
             elif entry == "1":
+                print("\n-- Add a task --\n")
+
                 details={}
-                details['name']= input("Name of Task: ")
-                details['Group']=input(f"Group for '{details['name']}'': ")
+                details['Name']= input("Name of Task: ")
+                details['Group']=input(f"Group for '{details['Name']}'': ")
                 details['Frequency']=input("Frequency: ") 
-                details['interval']=9 
-                details['Added On']="20.10.2020"
+                
+                
                 self.app.add_task(details)
+                print()
                 
             elif entry == "2":
                 self.edit_task()
@@ -42,7 +51,7 @@ class UserInterface:
                 self.remove_task()
 
             elif entry == "4":
-                pass
+                self.app.list_all()
             elif entry == "5":
                 self.add_entry()
             elif entry == "6":
@@ -55,12 +64,43 @@ class UserInterface:
 
     def remove_task(self):
         print("\n-- Remove a task --\n")
-        count=0
-        for task in self.app.tasklist:
-            count+=1
-            print(f"{count}: {task}")
-        choice=int((input("Pick a number: ")))
-        if choice=="0":
-            pass
+
+        for task in self.app.tasklist.values():
+            print(f"{task.id}: {task.name}")
+        choice=int(input(f"\nPick a number (< {len(self.app.tasklist)}): "))
+        self.app.remove_task(choice)        
         print()
-        self.app.remove_task(choice)
+
+    def add_entry(self):
+        print("\n-- Add an Entry --\n")
+
+        for task in self.app.tasklist.values():
+            print(f"{task.id}: {task.name}")
+        choice=int(input(f"\nPick a number (< {len(self.app.tasklist)}): "))
+        entry=input("(T)oday or Different Date,[DDMMYY]: ")
+        self.app.tasklist[choice].add_entry(entry)        
+        print()
+
+    def edit_task(self):
+        print("\n-- Edit a Task --\n")
+
+        for task in self.app.tasklist.values():
+            print(f"{task.id}: {task.name}")
+        choice=int(input(f"\nPick a number (< {len(self.app.tasklist)}): "))
+        print()
+
+        for i,v in self.app.tasklist[choice].__dict__.items():
+            if i == 'completions' or i == 'added' or i == 'id' or i == 'interval':
+                continue
+            print(f"{i.capitalize()}: {v}")
+        entry= input("Pick (N)ame, (G)roup or (F)requency: ").upper()
+        if entry == "N":
+            name=input(f"Enter new name for '{self.app.tasklist[choice].name}': ")
+            self.app.tasklist[choice].edit_task(entry,name)
+        elif entry == "G":
+            name=input(f"Enter new group for '{self.app.tasklist[choice].name}': ")
+            self.app.tasklist[choice].edit_task(entry,name)
+        elif entry == "F":
+            name=input(f"Enter new frequency for '{self.app.tasklist[choice].name}': ")
+            self.app.tasklist[choice].edit_task(entry,name)
+
